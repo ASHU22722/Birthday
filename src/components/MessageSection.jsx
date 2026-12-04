@@ -1,45 +1,57 @@
 import { motion, useInView } from 'framer-motion'
-import { Heart, Quote, Sparkles } from 'lucide-react'
+import { Heart, Mail, PenLine, Sparkles } from 'lucide-react'
 import { useRef } from 'react'
 import { CONFIG } from '../config'
 import { useTypewriter } from '../hooks/useTypewriter'
-import FloatingHearts from './effects/FloatingHearts'
-import SparklesLayer from './effects/Sparkles'
+import GlowingHearts from './effects/GlowingHearts'
 
+/** Screen 5 — "A Letter From Kamali" from the reference. */
 export default function MessageSection() {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, amount: 0.25 })
-  const { text, done, skip } = useTypewriter(CONFIG.letter.paragraphs, { start: inView, speed: 14 })
+  const allText = [
+    CONFIG.letter.opening,
+    ...CONFIG.letter.paragraphs,
+    CONFIG.letter.closing,
+    CONFIG.letter.signature,
+  ].join('\n\n')
+  const { text, done, skip } = useTypewriter(allText.split('\n\n'), { start: inView, speed: 12 })
   const paragraphs = text.split('\n\n')
 
   return (
     <section id="letter" className="section-shell relative scroll-mt-24 py-24 sm:py-32">
-      <div ref={ref} className="relative mx-auto max-w-3xl">
-        <SparklesLayer count={12} seed={61} />
-        <FloatingHearts count={5} seed={67} />
+      <GlowingHearts count={9} seed={37} />
 
+      <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.7 }} className="relative z-10 text-center">
+        <p className="eyebrow justify-center"><Heart size={13} fill="currentColor" /> {CONFIG.letter.eyebrow} <Heart size={13} fill="currentColor" /></p>
+        <h2 className="section-title mt-4">{CONFIG.letter.eyebrow}</h2>
+        <p className="mt-2 text-[11px] tracking-wide text-[#ffb6d4]/70">{CONFIG.letter.subtitle}</p>
+      </motion.div>
+
+      <div ref={ref} className="relative z-10 mx-auto mt-10 max-w-2xl">
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.75, ease: [0.2, 0.8, 0.2, 1] }}
-          className="glass relative overflow-hidden rounded-[2rem] px-6 py-10 sm:px-12 sm:py-14"
+          initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.75 }}
+          className="panel relative overflow-hidden rounded-3xl px-6 py-10 sm:px-12 sm:py-12"
         >
-          <div className="pointer-events-none absolute -left-16 -top-16 h-52 w-52 rounded-full bg-rose/20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-20 -right-12 h-56 w-56 rounded-full bg-lilac/20 blur-3xl" />
+          <div className="pointer-events-none absolute -left-12 -top-12 h-48 w-48 rounded-full bg-[#ff2e7e]/15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-12 -right-12 h-48 w-48 rounded-full bg-[#a80f4d]/20 blur-3xl" />
 
-          <div className="relative text-center">
-            <span className="eyebrow"><Heart size={13} className="text-rose" /> {CONFIG.letter.eyebrow}</span>
-            <h2 className="mt-5 font-script text-5xl gradient-text sm:text-6xl">{CONFIG.letter.title}</h2>
-            <Quote size={26} className="mx-auto mt-6 rotate-180 text-white/20" fill="currentColor" />
-          </div>
+          {/* Decorative envelope + quill */}
+          <motion.div className="pointer-events-none absolute bottom-5 left-5 hidden text-[#ff5a9a]/70 sm:block" animate={{ rotate: [-6, -2, -6] }} transition={{ duration: 5, repeat: Infinity }}>
+            <Mail size={54} strokeWidth={1} />
+          </motion.div>
+          <motion.div className="pointer-events-none absolute bottom-6 right-6 hidden text-[#ffb6d4]/60 sm:block" animate={{ rotate: [18, 22, 18], y: [0, -5, 0] }} transition={{ duration: 4, repeat: Infinity }}>
+            <PenLine size={44} strokeWidth={1} />
+          </motion.div>
 
-          <div className="relative mt-6 min-h-[300px] space-y-5 text-center sm:min-h-[330px] sm:space-y-6 sm:text-left">
+          <div className="relative min-h-[320px] space-y-5 text-center sm:min-h-[340px] sm:space-y-6">
             {paragraphs.map((paragraph, index) => (
               <p
                 key={index}
-                className={`text-[15px] leading-[1.9] text-white/85 sm:text-lg ${
-                  index === 0 ? 'font-serif text-xl font-semibold text-white sm:text-2xl' : ''
+                className={`letter-line leading-[1.9] text-[#ffe6f0]/90 ${
+                  index === 0 ? 'text-lg italic text-white sm:text-xl' : 'text-sm sm:text-base'
+                } ${index === paragraphs.length - 2 ? 'italic text-[#ffc8df]' : ''} ${
+                  index === paragraphs.length - 1 ? 'mt-4 font-script text-3xl gradient-text sm:text-4xl' : ''
                 }`}
               >
                 {paragraph}
@@ -48,37 +60,17 @@ export default function MessageSection() {
             ))}
           </div>
 
-          <div className="relative mt-8 flex min-h-[44px] items-center justify-center gap-3 sm:justify-start">
+          <div className="relative mt-6 flex min-h-[32px] justify-center">
             {!done ? (
-              <button
-                type="button"
-                onClick={skip}
-                className="text-xs tracking-wider text-white/40 underline-offset-4 transition hover:text-white/80 hover:underline"
-              >
+              <button type="button" onClick={skip} className="text-[11px] tracking-wider text-white/40 underline-offset-4 transition hover:text-white/80 hover:underline">
                 skip the typing ⏭
               </button>
             ) : (
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-                className="font-script text-2xl gradient-text-warm sm:text-3xl"
-              >
-                {CONFIG.letter.signature}
-              </motion.p>
+              <motion.div initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} className="flex items-center gap-2 text-[#ff5a9a]">
+                <Sparkles size={16} /> <Heart size={16} fill="currentColor" /> <Sparkles size={16} />
+              </motion.div>
             )}
           </div>
-
-          {done && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.3, duration: 0.5 }}
-              className="relative mt-6 flex justify-center gap-2 text-xl text-rose"
-            >
-              <Sparkles size={18} /> <Heart size={18} fill="currentColor" /> <Sparkles size={18} />
-            </motion.div>
-          )}
         </motion.div>
       </div>
     </section>

@@ -1,31 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Flame, RotateCcw, Sparkles, Wind } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { Flame, Heart, Infinity as InfinityIcon, RotateCcw, Sparkles, Wind } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { CONFIG } from '../config'
 import { seededRandom } from './effects/random'
 
-const SPRINKLE_COLORS = ['#ffffff', '#ffd98a', '#b7f0dc', '#ffb3d9', '#c9b6ff', '#a9c9ff']
 const CANDLE_COUNT = 5
-
-function Sprinkles({ seed, count }) {
-  const items = useMemo(() => {
-    const rng = seededRandom(seed)
-    return Array.from({ length: count }, (_, i) => ({
-      id: i,
-      left: `${5 + rng() * 90}%`,
-      top: `${28 + rng() * 62}%`,
-      color: SPRINKLE_COLORS[Math.floor(rng() * SPRINKLE_COLORS.length)],
-      rotate: `${rng() * 180}deg`,
-    }))
-  }, [seed, count])
-  return items.map((s) => (
-    <span
-      key={s.id}
-      className="cake-sprinkle"
-      style={{ left: s.left, top: s.top, background: s.color, '--r': s.rotate }}
-    />
-  ))
-}
+const PEARLS = Array.from({ length: 9 }, (_, i) => 6 + i * 11)
 
 function Candle({ index, lit, onBlow, smokeKey }) {
   const tilt = [-6, -3, 0, 3, 6][index] || 0
@@ -35,8 +15,7 @@ function Candle({ index, lit, onBlow, smokeKey }) {
       className="candle"
       style={{ transform: `rotate(${tilt}deg)` }}
       onClick={onBlow}
-      aria-label={lit ? `Blow out candle ${index + 1}` : `Candle ${index + 1} is blown out`}
-      title={lit ? 'Tap to blow me out 💨' : 'Blown out'}
+      aria-label={lit ? `Blow out candle ${index + 1}` : `Candle ${index + 1} blown out`}
     >
       <span className="candle-wick" />
       {lit ? (
@@ -54,15 +33,29 @@ function Candle({ index, lit, onBlow, smokeKey }) {
   )
 }
 
+function RailIcon({ name }) {
+  if (name === 'rose') return <Heart size={22} />
+  if (name === 'infinity') return <InfinityIcon size={24} />
+  if (name === 'sparkle') return <Sparkles size={22} />
+  return <Heart size={22} fill="currentColor" />
+}
+
+/** Screen 6 — cake, fireworks, thank-you note and icon rail. */
 export default function CakeSection({ onWish }) {
   const [lit, setLit] = useState(() => Array(CANDLE_COUNT).fill(true))
   const [smokeKey, setSmokeKey] = useState(0)
   const wished = lit.every((value) => !value)
 
-  useEffect(() => {
-    if (wished) onWish?.()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wished])
+  const sprinkles = useMemo(() => {
+    const rng = seededRandom(44)
+    return Array.from({ length: 26 }, (_, i) => ({
+      id: i,
+      left: `${5 + rng() * 90}%`,
+      top: `${30 + rng() * 60}%`,
+      rotate: `${rng() * 180}deg`,
+      color: ['#ffffff', '#ffcf6b', '#ffb3d9', '#ff5a9a'][i % 4],
+    }))
+  }, [])
 
   const blowOne = (index) => {
     if (!lit[index]) return
@@ -74,6 +67,7 @@ export default function CakeSection({ onWish }) {
     if (wished) return
     setLit(Array(CANDLE_COUNT).fill(false))
     setSmokeKey((value) => value + 1)
+    onWish?.()
   }
 
   const relight = () => {
@@ -82,117 +76,77 @@ export default function CakeSection({ onWish }) {
   }
 
   return (
-    <section id="cake" className="section-shell relative scroll-mt-24 py-24 sm:py-32">
-      <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-        <motion.div
-          initial={{ opacity: 0, x: -30 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.35 }}
-          transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-          className="text-center lg:text-left"
-        >
-          <span className="eyebrow">
-            <Flame size={13} className="text-butter" /> {CONFIG.cake.eyebrow}
-          </span>
-          <h2 className="mt-5 font-serif text-4xl font-bold leading-tight sm:text-5xl">
-            <span className="gradient-text">{CONFIG.cake.title}</span>
-            <span className="font-script text-5xl font-normal text-blush sm:text-6xl"> ✨</span>
-          </h2>
-          <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-white/65 sm:text-base lg:mx-0">
-            Close your eyes, think of something wonderful, and blow out the candles. {CONFIG.cake.hint}
-          </p>
+    <section id="cake" className="section-shell relative scroll-mt-24 py-20 sm:py-28">
+      <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.7 }} className="text-center">
+        <h2 className="font-serif text-3xl font-semibold text-white sm:text-5xl">{CONFIG.cake.title}</h2>
+        <p className="mt-1 font-script text-5xl font-bold gradient-text sm:text-7xl">{CONFIG.cake.scriptName} <Heart size={32} fill="currentColor" className="inline text-[#ff2e7e]" /></p>
+      </motion.div>
 
-          <div className="mt-8 flex min-h-[56px] flex-col items-center gap-4 sm:flex-row lg:items-start lg:justify-start">
-            <AnimatePresence mode="wait">
-              {!wished ? (
-                <motion.button
-                  key="wish"
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={blowAll}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                >
-                  <Sparkles size={19} /> {CONFIG.cake.wishButton} ✨
-                </motion.button>
-              ) : (
-                <motion.button
-                  key="relight"
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={relight}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                >
-                  <RotateCcw size={18} /> {CONFIG.cake.relightButton}
-                </motion.button>
-              )}
-            </AnimatePresence>
+      <motion.div initial={{ opacity: 0, y: 40, scale: 0.96 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 0.8 }} className="relative mt-10 flex flex-col items-center">
+        <div className="cake-scene">
+          <div className="cake-halo" />
+          <div className="cake-plate" />
+
+          <div className="cake-tier bottom">
+            <div className="cake-drip" />
+            {sprinkles.map((s) => (
+              <span key={s.id} className="cake-sprinkle" style={{ left: s.left, top: s.top, background: s.color, transform: `rotate(${s.rotate})`, width: 7, height: 3, borderRadius: 2, position: 'absolute' }} />
+            ))}
+            {PEARLS.map((left, i) => <span key={i} className="cake-pearl" style={{ left: `${left}%` }} />)}
           </div>
+          <div className="cake-cap bottom-cap" />
 
-          <AnimatePresence>
-            {wished && (
-              <motion.div
-                initial={{ opacity: 0, y: 14, scale: 0.94 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.5 }}
-                className="glass mt-6 rounded-2xl px-6 py-5 text-center lg:text-left"
-              >
-                <p className="font-script text-2xl gradient-text-warm sm:text-3xl">{CONFIG.cake.wishMessage} ❤️</p>
-                <p className="mt-2 text-xs text-white/50">It's already on its way. ✨</p>
-              </motion.div>
+          <div className="cake-tier top">
+            <div className="cake-drip" />
+            {sprinkles.slice(0, 14).map((s) => (
+              <span key={s.id} className="cake-sprinkle" style={{ left: s.left, top: s.top, background: s.color, transform: `rotate(${s.rotate})`, width: 7, height: 3, borderRadius: 2, position: 'absolute' }} />
+            ))}
+          </div>
+          <div className="cake-cap top-cap" />
+
+          <div className="candles-row">
+            {lit.map((isLit, index) => (
+              <Candle key={index} index={index} lit={isLit} smokeKey={smokeKey} onBlow={() => blowOne(index)} />
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-6 flex min-h-[48px] justify-center">
+          <AnimatePresence mode="wait">
+            {!wished ? (
+              <motion.button key="blow" type="button" className="btn-rose" onClick={blowAll} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+                <Wind size={17} /> {CONFIG.cake.wishButton}
+              </motion.button>
+            ) : (
+              <motion.button key="relight" type="button" className="btn-outline" onClick={relight} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+                <RotateCcw size={16} /> {CONFIG.cake.relightButton}
+              </motion.button>
             )}
           </AnimatePresence>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 40, scale: 0.94 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
-          className="glass relative flex min-h-[380px] items-center justify-center overflow-hidden rounded-[2rem] px-3 py-8"
-        >
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-rose/15 to-transparent" />
-          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-lilac/20 blur-3xl" />
+        <AnimatePresence>
+          {wished && (
+            <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6 }} className="mt-5 max-w-md text-center font-script text-2xl gradient-text sm:text-3xl">
+              {CONFIG.cake.wishMessage}
+            </motion.p>
+          )}
+        </AnimatePresence>
 
-          <div className="cake-scene">
-            <div className="cake-halo" />
-            <div className="cake-plate" />
+        <p className="mt-4 flex items-center gap-1.5 text-[11px] text-[#ffb6d4]/50"><Flame size={12} /> {CONFIG.cake.hint}</p>
+      </motion.div>
 
-            <div className="cake-tier bottom">
-              <div className="cake-drip" />
-              <Sprinkles seed={44} count={24} />
-              {Array.from({ length: 9 }, (_, i) => (
-                <span key={i} className="cake-pearl" style={{ left: `${6 + i * 11}%` }} />
-              ))}
-            </div>
-            <div className="cake-cap bottom-cap" />
-
-            <div className="cake-tier top">
-              <div className="cake-drip" />
-              <Sprinkles seed={88} count={16} />
-            </div>
-            <div className="cake-cap top-cap" />
-
-            <div className="candles-row">
-              {lit.map((isLit, index) => (
-                <Candle key={index} index={index} lit={isLit} smokeKey={smokeKey} onBlow={() => blowOne(index)} />
-              ))}
-            </div>
-          </div>
-
-          <span className="absolute bottom-4 right-5 flex items-center gap-1.5 text-[11px] text-white/35">
-            <Wind size={13} /> tap the candles
-          </span>
-        </motion.div>
-      </div>
+      {/* Bottom icon rail */}
+      <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.5, duration: 0.6 }} className="relative z-10 mx-auto mt-16 flex max-w-2xl flex-wrap items-center justify-center gap-6 border-t border-[#ff6ba4]/15 pt-8 sm:gap-12">
+        {CONFIG.cake.rail.map((item, index) => (
+          <a key={item.label} href={index === 0 ? '#memories' : index === 1 ? '#letter' : index === 2 ? '#cake' : '#finale'} className="group flex flex-col items-center gap-2 text-[#ff9ec4]/70 transition hover:text-[#ff2e7e]">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#ff6ba4]/25 bg-[#ff2e7e]/[0.06] transition group-hover:border-[#ff2e7e]/70 group-hover:bg-[#ff2e7e]/15 group-hover:shadow-[0_0_20px_rgba(255,46,126,.3)]">
+              <RailIcon name={item.icon} />
+            </span>
+            <span className="text-[11px] tracking-wide">{item.label}</span>
+          </a>
+        ))}
+      </motion.div>
     </section>
   )
 }

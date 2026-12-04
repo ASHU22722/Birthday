@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-const COLORS = ['#ff9ecb', '#ffd98a', '#c9a2ff', '#a9c9ff', '#ffffff', '#ffb3a7', '#b7f0dc']
+const COLORS = ['#ff2e7e', '#ffcf6b', '#ff8fbc', '#ff9a3c', '#ffffff', '#e0115f', '#ffe9a8']
 
 /** Lightweight canvas fireworks that run for a limited time after being activated. */
 export default function Fireworks({ active, duration = 7000 }) {

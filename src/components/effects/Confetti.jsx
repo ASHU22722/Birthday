@@ -1,22 +1,23 @@
 import { useMemo } from 'react'
 import { pair, seededRandom } from './random'
 
-const COLORS = ['#ff9ecb', '#ffd98a', '#c9a2ff', '#a9c9ff', '#ffffff', '#ffb3a7', '#b7f0dc']
+/* Gold + rose confetti, matching the reference image's warm sparkle. */
+const COLORS = ['#ffcf6b', '#ff9a3c', '#ff2e7e', '#ff7eb0', '#ffe9a8', '#ffffff']
 
-export default function FallingConfetti({ count = 38, seed = 21, fixed = false, className = '' }) {
+export default function FallingConfetti({ count = 46, seed = 21, fixed = false, className = '' }) {
   const pieces = useMemo(() => {
     const rng = seededRandom(seed)
     return Array.from({ length: count }, (_, i) => {
-      const isRibbon = rng() > 0.55
+      const isRibbon = rng() > 0.6
       return {
         id: i,
         x: `${pair(rng, -2, 100)}%`,
-        w: isRibbon ? pair(rng, 5, 8) : pair(rng, 8, 14),
-        h: isRibbon ? pair(rng, 16, 26) : pair(rng, 7, 12),
+        w: isRibbon ? pair(rng, 4, 7) : pair(rng, 7, 12),
+        h: isRibbon ? pair(rng, 14, 22) : pair(rng, 6, 10),
         c: COLORS[Math.floor(rng() * COLORS.length)],
-        dur: pair(rng, 9, 19),
-        delay: -pair(rng, 0, 20),
-        drift: `${pair(rng, -140, 140)}px`,
+        dur: pair(rng, 10, 22),
+        delay: -pair(rng, 0, 22),
+        drift: `${pair(rng, -120, 120)}px`,
         rot: `${Math.round(pair(rng, 360, 1200))}deg`,
       }
     })

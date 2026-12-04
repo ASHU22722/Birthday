@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
 import { seededRandom } from './random'
 
-const COLORS = ['#ff9ecb', '#ffd98a', '#c9a2ff', '#a9c9ff', '#ffffff', '#ffb3a7', '#b7f0dc']
+const COLORS = ['#ff2e7e', '#ffcf6b', '#ff8fbc', '#ff9a3c', '#ffffff', '#e0115f', '#ffe9a8']
 
 /** A one-shot confetti explosion from the centre of the screen. */
 export default function ConfettiBurst({ trigger }) {

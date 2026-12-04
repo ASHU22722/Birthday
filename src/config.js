@@ -2,7 +2,7 @@
    ✏️  PERSONALIZE EVERYTHING HERE
    --------------------------------------------------------------------------
    This is the ONLY file you need to edit to make this website yours.
-   - Change the name, message, photos and song.
+   - Change the name, date, letter, photos and song.
    - To add a photo: drop an image into `public/photos/` and set its `src`
      to `/photos/your-image.jpg`. Leave `src: null` to keep a pretty
      placeholder (no fake photos are ever generated).
@@ -10,48 +10,77 @@
 
 export const CONFIG = {
   // 👇 Replace with your friend's real name
-  friendName: 'Bestie',
+  friendName: 'Thraveen',
 
-  // Small label used in the welcome screen and navbar
+  // Who the letter is from
+  senderName: 'Kamali',
+
+  // Small label used in the lock screen and footer
   nickname: 'my favorite person',
 
-  welcome: {
-    line1: 'Hey Bestie!',
-    line2: 'I Have a Surprise For You...',
-    button: 'Open Your Surprise',
+  lock: {
+    eyebrow: 'Access Our World',
+    subtitle: 'A special place, just for you ♥',
+    username: 'Thraveen',
+    usernameLabel: 'The birthday star',
+    passwordLabel: 'A little secret between us',
+    button: 'Unlock Surprise',
+    footer: 'Made with Love by Kamali ♥',
   },
 
   hero: {
-    eyebrow: 'Today we celebrate',
-    titlePrefix: 'Happy Birthday',
-    subtitle: 'Make a wish, take a breath, and let the magic sink in. This day is all about you.',
-    confettiButton: 'Pop the Confetti',
+    eyebrow: 'Happy Birthday',
+    scriptName: 'Thraveen',
+    date: '22 August',
+    subtitle: 'Today is all about you and all the happiness you bring into my life every single day.',
+    button: 'Unlock Love',
   },
 
-  cake: {
-    eyebrow: 'A little something sweet',
-    title: 'Make a Wish',
-    wishButton: 'Make a Wish',
-    relightButton: 'Relight Candles',
-    wishMessage: 'Your wishes deserve to come true!',
-    hint: 'Tap a candle to blow it out, or blow them all out at once.',
+  memories: {
+    eyebrow: 'Our Precious Memories',
+    subtitle: 'Moments that made everything',
+    button: 'Play My Movie',
+  },
+
+  video: {
+    eyebrow: 'Our Special Video',
+    title: 'A little movie, just for you',
+    button: 'Final Surprise',
+    src: null, // 👇 put a video at /videos/our-story.mp4 and set this to '/videos/our-story.mp4'
+    poster: null, // optional poster image, e.g. '/photos/cover.jpg'
+    duration: '00:45',
   },
 
   letter: {
-    eyebrow: 'A note from my heart',
-    title: 'Just for you',
-    // Each item is a paragraph. The typing animation types them in order.
+    eyebrow: 'A Letter From Kamali',
+    subtitle: 'Written with all my heart',
+    opening: 'To the most amazing person in my life,',
     paragraphs: [
-      'Happy Birthday to someone who makes life more beautiful! ❤️',
-      'May your special day be filled with endless happiness, unforgettable memories, unlimited laughter, and all the love you deserve.',
-      'Keep smiling, keep shining, and never stop being the amazing person you are.',
-      'Wishing you the happiest birthday ever! 🎂✨',
+      'You make every day brighter just by being you. Thank you for your love, your light and for being my constant happiness.',
+      'I am so grateful for every laugh, every late night talk and every little moment we have shared. You make my world feel like home.',
+      'I hope this birthday brings you as much joy as you bring to mine. Happy birthday, my love! ❤️',
     ],
-    signature: 'With all my love, always ❤️',
+    closing: 'Forever yours,',
+    signature: 'Kamali',
+  },
+
+  cake: {
+    eyebrow: 'Make a wish',
+    title: 'Happy Birthday,',
+    scriptName: 'Thraveen',
+    wishButton: 'Blow Out Candles',
+    relightButton: 'Relight Candles',
+    wishMessage: 'Thank you for being my happiness, my forever, my everything. ❤️',
+    hint: 'Tap a candle, or blow them all out at once.',
+    rail: [
+      { label: 'Our Story', icon: 'heart' },
+      { label: 'Our Love', icon: 'rose' },
+      { label: 'Together 4th', icon: 'infinity' },
+      { label: 'More', icon: 'sparkle' },
+    ],
   },
 
   finale: {
-    eyebrow: 'One more thing...',
     title: 'Once Again, Happy Birthday!',
     subtitle: 'May this year bring you everything your heart wishes for.',
     button: 'Celebrate Again',
@@ -67,43 +96,13 @@ export const CONFIG = {
 
   /* ------------------------------------------------------------------------
      PHOTO GALLERY
-     Each photo: { src, title, caption, gradient, icon }
+     Each photo: { src, title, gradient, icon }
      `gradient` and `icon` are only used when `src` is null (placeholder).
      ------------------------------------------------------------------------ */
-  gallery: {
-    memories: {
-      eyebrow: 'The little things',
-      title: 'Memory Gallery',
-      description: 'The small, ordinary moments that somehow became my favorites.',
-      photos: [
-        { src: null, title: 'That one random day', caption: 'The best kind of ordinary', gradient: 'from-pink-400/70 to-fuchsia-500/60', icon: '📸' },
-        { src: null, title: 'Laughter in the rain', caption: 'Wet hair, huge smiles', gradient: 'from-sky-400/70 to-indigo-500/60', icon: '☔' },
-        { src: null, title: 'Midnight talks', caption: 'The conversations that never ended', gradient: 'from-violet-400/70 to-purple-600/60', icon: '🌙' },
-        { src: null, title: 'Little adventures', caption: 'Nowhere important, everywhere fun', gradient: 'from-amber-300/70 to-rose-400/60', icon: '🧭' },
-        { src: null, title: 'Coffee & chaos', caption: 'Our favorite ritual', gradient: 'from-rose-300/70 to-pink-500/60', icon: '☕' },
-        { src: null, title: 'Golden hour', caption: 'You looked like the sunlight', gradient: 'from-orange-300/70 to-pink-400/60', icon: '🌅' },
-      ],
-    },
-    moments: {
-      eyebrow: 'The big ones',
-      title: 'Best Moments Together',
-      description: 'The days I still replay in my head, on purpose.',
-      photos: [
-        { src: null, title: 'The trip we still talk about', caption: 'A whole week of inside jokes', gradient: 'from-fuchsia-400/70 to-violet-600/60', icon: '✨' },
-        { src: null, title: 'Your surprise party', caption: 'The look on your face! 😭', gradient: 'from-pink-400/70 to-red-400/60', icon: '🎉' },
-        { src: null, title: 'Just us', caption: 'No plans, best memories', gradient: 'from-blue-400/70 to-violet-500/60', icon: '💫' },
-      ],
-    },
-    unforgettable: {
-      eyebrow: 'Forever keeper',
-      title: 'Unforgettable Memories',
-      description: 'Polaroids of the moments I never want to forget.',
-      photos: [
-        { src: null, title: 'First hello', caption: 'Little did we know...', gradient: 'from-rose-300/70 to-pink-500/60', icon: '👋' },
-        { src: null, title: 'Dance floor chaos', caption: 'Zero rhythm, maximum joy', gradient: 'from-amber-300/70 to-orange-500/60', icon: '🕺' },
-        { src: null, title: 'The long way home', caption: 'We took the scenic route', gradient: 'from-teal-300/70 to-blue-500/60', icon: '🌃' },
-        { src: null, title: 'Us, again', caption: 'My favorite place is next to you', gradient: 'from-purple-400/70 to-fuchsia-500/60', icon: '💖' },
-      ],
-    },
-  },
+  photos: [
+    { src: null, title: 'Our Smile', caption: 'That smile I know by heart', gradient: 'from-rose-900/80 to-black/70', icon: '📸' },
+    { src: null, title: 'Our Fav Moment', caption: 'The one we keep replaying', gradient: 'from-fuchsia-900/80 to-black/70', icon: '💕' },
+    { src: null, title: 'Together Forever', caption: 'Us, always', gradient: 'from-purple-900/80 to-black/70', icon: '💞' },
+    { src: null, title: 'My Happy Place', caption: 'Right next to you', gradient: 'from-red-900/80 to-black/70', icon: '❤️' },
+  ],
 }

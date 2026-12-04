@@ -1,40 +1,31 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Heart, Images, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Heart, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { CONFIG } from '../config'
+import GlowingHearts from './effects/GlowingHearts'
 
-const GROUPS = [
-  { key: 'memories', data: CONFIG.gallery.memories },
-  { key: 'moments', data: CONFIG.gallery.moments },
-  { key: 'unforgettable', data: CONFIG.gallery.unforgettable },
-]
-
-function PhotoTile({ photo, onClick, className = '' }) {
+function Polaroid({ photo, index, onClick }) {
+  const tilt = [-4, 3, -3, 4, -2][index % 5]
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`photo-card group block w-full text-left ${className}`}
-      aria-label={`Open photo: ${photo.title}`}
+      className="polaroid block w-full text-left"
+      style={{ transform: `rotate(${tilt}deg)` }}
+      aria-label={`Open ${photo.title}`}
     >
-      {photo.src ? (
-        <img src={photo.src} alt={photo.title} loading="lazy" />
-      ) : (
-        <div className={`photo-placeholder bg-gradient-to-br ${photo.gradient}`}>
-          <span className="relative text-4xl drop-shadow-lg">{photo.icon}</span>
-          <span className="relative max-w-full truncate text-sm font-semibold text-white drop-shadow">{photo.title}</span>
-          <span className="relative rounded-full border border-white/35 bg-white/15 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-white/85">
-            your photo here
-          </span>
-        </div>
-      )}
-      <div className="photo-caption">
-        <p className="truncate text-sm font-semibold text-white">{photo.title}</p>
-        <p className="truncate text-xs text-white/70">{photo.caption}</p>
+      <span className="tape" style={{ left: '50%', transform: `translateX(-50%) rotate(${tilt / 2}deg)` }} />
+      <div className="photo-inner aspect-[4/5]">
+        {photo.src ? (
+          <img src={photo.src} alt={photo.title} loading="lazy" />
+        ) : (
+          <div className={`flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br ${photo.gradient}`}>
+            <span className="text-4xl drop-shadow-lg">{photo.icon}</span>
+            <span className="px-2 text-center text-[10px] font-semibold uppercase tracking-widest text-white/80">your photo here</span>
+          </div>
+        )}
       </div>
-      <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100">
-        <Images size={15} />
-      </span>
+      <p className="polaroid-caption truncate">{photo.title}</p>
     </button>
   )
 }
@@ -58,196 +49,73 @@ function Lightbox({ photos, index, onClose, onNext, onPrev }) {
 
   return (
     <motion.div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0b0419]/95 px-4 py-16 backdrop-blur-xl"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Photo viewer"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-[#08030a]/95 px-4 py-16 backdrop-blur-xl"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      onClick={onClose} role="dialog" aria-modal="true" aria-label="Photo viewer"
     >
-      <button
-        type="button"
-        onClick={onClose}
-        className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/25 sm:right-7 sm:top-7"
-        aria-label="Close photo viewer"
-      >
+      <button type="button" onClick={onClose} className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-[#ff6ba4]/30 bg-[#2a0a1e]/70 text-white transition hover:bg-[#ff2e7e]/40 sm:right-7 sm:top-7" aria-label="Close photo viewer">
         <X size={20} />
       </button>
-
-      <motion.div
-        key={index}
-        initial={{ opacity: 0, scale: 0.92, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.96 }}
-        transition={{ duration: 0.3 }}
-        className="relative flex max-h-full w-full max-w-3xl flex-col items-center"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className={`relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-white/15 shadow-card ${photo.src ? '' : `bg-gradient-to-br ${photo.gradient}`}`}>
+      <motion.div key={index} initial={{ opacity: 0, scale: 0.92, y: 18 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.3 }} className="relative w-full max-w-lg" onClick={(event) => event.stopPropagation()}>
+        <div className={`relative aspect-[4/5] overflow-hidden rounded-2xl border border-[#ff6ba4]/25 shadow-[0_30px_90px_rgba(0,0,0,.8)] ${photo.src ? '' : `bg-gradient-to-br ${photo.gradient}`}`}>
           {photo.src ? (
             <img src={photo.src} alt={photo.title} className="h-full w-full object-contain" />
           ) : (
-            <div className="photo-placeholder">
-              <span className="relative text-6xl">{photo.icon}</span>
-              <span className="relative mt-3 text-lg font-semibold">{photo.title}</span>
-              <span className="relative mt-1 rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-[10px] uppercase tracking-widest">
-                Add your photo in src/config.js
-              </span>
+            <div className="flex h-full w-full flex-col items-center justify-center gap-3">
+              <span className="text-6xl">{photo.icon}</span>
+              <p className="font-serif text-xl italic text-white">{photo.title}</p>
+              <p className="text-xs text-white/60">Add your photo in src/config.js</p>
             </div>
           )}
         </div>
-        <div className="mt-5 text-center">
-          <p className="font-serif text-2xl text-white">{photo.title}</p>
-          <p className="mt-1 text-sm text-white/60">{photo.caption}</p>
-          <p className="mt-3 text-xs tracking-widest text-blush/70">{index + 1} / {photos.length}</p>
-        </div>
+        <p className="mt-4 text-center font-serif text-lg italic text-white">{photo.title}</p>
+        <p className="mt-1 text-center text-xs text-white/50">{index + 1} / {photos.length}</p>
       </motion.div>
-
       {photos.length > 1 && (
         <>
-          <button
-            type="button"
-            onClick={(event) => { event.stopPropagation(); onPrev() }}
-            className="absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/25 sm:left-7"
-            aria-label="Previous photo"
-          >
-            <ChevronLeft size={22} />
-          </button>
-          <button
-            type="button"
-            onClick={(event) => { event.stopPropagation(); onNext() }}
-            className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/25 sm:right-7"
-            aria-label="Next photo"
-          >
-            <ChevronRight size={22} />
-          </button>
+          <button type="button" onClick={(event) => { event.stopPropagation(); onPrev() }} className="absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#ff6ba4]/30 bg-[#2a0a1e]/70 text-white transition hover:bg-[#ff2e7e]/40 sm:left-7" aria-label="Previous photo"><ChevronLeft size={22} /></button>
+          <button type="button" onClick={(event) => { event.stopPropagation(); onNext() }} className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#ff6ba4]/30 bg-[#2a0a1e]/70 text-white transition hover:bg-[#ff2e7e]/40 sm:right-7" aria-label="Next photo"><ChevronRight size={22} /></button>
         </>
       )}
     </motion.div>
   )
 }
 
+/** Screen 3 — "Our Precious Memories" polaroid wall. */
 export default function GallerySection() {
   const [active, setActive] = useState(null)
-
   const close = useCallback(() => setActive(null), [])
-  const next = useCallback(() => {
-    setActive((current) => {
-      if (!current) return current
-      const photos = GROUPS.find((group) => group.key === current.key)?.data.photos ?? []
-      return { ...current, index: (current.index + 1) % photos.length }
-    })
-  }, [])
-  const prev = useCallback(() => {
-    setActive((current) => {
-      if (!current) return current
-      const photos = GROUPS.find((group) => group.key === current.key)?.data.photos ?? []
-      return { ...current, index: (current.index - 1 + photos.length) % photos.length }
-    })
-  }, [])
-
-  const activeGroup = active ? GROUPS.find((group) => group.key === active.key) : null
+  const next = useCallback(() => setActive((i) => (i === null ? i : (i + 1) % CONFIG.photos.length)), [])
+  const prev = useCallback(() => setActive((i) => (i === null ? i : (i - 1 + CONFIG.photos.length) % CONFIG.photos.length)), [])
 
   return (
-    <section id="memories" className="section-shell relative scroll-mt-24 py-20 sm:py-28">
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.7 }}
-        className="mx-auto max-w-2xl text-center"
-      >
-        <span className="eyebrow"><Images size={13} className="text-butter" /> Our little archive</span>
-        <h2 className="mt-5 font-serif text-4xl font-bold sm:text-5xl">
-          <span className="gradient-text">The Photos</span>
-        </h2>
-        <p className="mt-4 text-sm text-white/60 sm:text-base">
-          Every picture here is a place-holder waiting for your favorite moments. Swap them in <span className="text-blush">src/config.js</span>.
-        </p>
+    <section id="memories" className="section-shell relative scroll-mt-24 py-24 sm:py-32">
+      <GlowingHearts count={9} seed={19} />
+
+      <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.7 }} className="relative z-10 text-center">
+        <p className="eyebrow justify-center"><Heart size={13} fill="currentColor" /> {CONFIG.memories.eyebrow} <Heart size={13} fill="currentColor" /></p>
+        <h2 className="section-title mt-4">{CONFIG.memories.eyebrow}</h2>
+        <p className="mt-2 text-[11px] tracking-wide text-[#ffb6d4]/70">{CONFIG.memories.subtitle}</p>
       </motion.div>
 
-      <div className="mt-16 space-y-20 sm:space-y-24">
-        {GROUPS.map(({ key, data }, groupIndex) => (
-          <motion.div
-            key={key}
-            id={`gallery-${key}`}
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.65 }}
-          >
-            <div className="mb-7 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-blush/70">{data.eyebrow}</p>
-                <h3 className="mt-2 font-serif text-2xl font-bold text-white sm:text-3xl">{data.title}</h3>
-              </div>
-              <p className="max-w-md text-xs leading-relaxed text-white/50 sm:text-right sm:text-sm">{data.description}</p>
-            </div>
-
-            {key === 'memories' && (
-              <div className="columns-2 gap-4 sm:columns-3 [&>*]:mb-4">
-                {data.photos.map((photo, index) => (
-                  <div key={photo.title} className="break-inside-avoid">
-                    <PhotoTile
-                      photo={photo}
-                      onClick={() => setActive({ key, index })}
-                      className={index % 3 === 0 ? 'h-56 sm:h-72' : index % 3 === 1 ? 'h-72 sm:h-60' : 'h-60 sm:h-80'}
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {key === 'moments' && (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {data.photos.map((photo, index) => (
-                  <PhotoTile
-                    key={photo.title}
-                    photo={photo}
-                    onClick={() => setActive({ key, index })}
-                    className="aspect-[4/5]"
-                  />
-                ))}
-              </div>
-            )}
-
-            {key === 'unforgettable' && (
-              <div className="-mx-5 flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-6 sm:mx-0 sm:px-0">
-                {data.photos.map((photo, index) => (
-                  <div
-                    key={photo.title}
-                    className="polaroid w-[220px] flex-none snap-center sm:w-[250px]"
-                    style={{ transform: `rotate(${[-4, 3, -2, 4, -3][index % 5]}deg)` }}
-                  >
-                    <div className="photo-inner aspect-square">
-                      <PhotoTile photo={photo} onClick={() => setActive({ key, index })} className="h-full rounded-[3px] border-0" />
-                    </div>
-                    <p className="mt-3 truncate text-center font-script text-xl">{photo.title}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </motion.div>
+      <motion.div
+        initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.75 }}
+        className="relative z-10 mt-14 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-4 sm:gap-x-7"
+      >
+        {CONFIG.photos.map((photo, index) => (
+          <Polaroid key={photo.title} photo={photo} index={index} onClick={() => setActive(index)} />
         ))}
-      </div>
+      </motion.div>
+
+      <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.4 }} className="relative z-10 mt-14 flex justify-center">
+        <a href="#video" className="btn-rose">{CONFIG.memories.button} <span className="text-base">▷</span></a>
+      </motion.div>
 
       <AnimatePresence>
-        {active && activeGroup && (
-          <Lightbox
-            photos={activeGroup.data.photos}
-            index={active.index}
-            onClose={close}
-            onNext={next}
-            onPrev={prev}
-          />
+        {active !== null && (
+          <Lightbox photos={CONFIG.photos} index={active} onClose={close} onNext={next} onPrev={prev} />
         )}
       </AnimatePresence>
-
-      <p className="mt-12 flex items-center justify-center gap-2 text-xs text-white/35">
-        <Heart size={13} fill="currentColor" className="text-rose" /> Click any card to see it up close
-      </p>
     </section>
   )
 }

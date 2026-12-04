@@ -1,87 +1,129 @@
-import { motion } from 'framer-motion'
-import { Gift, Sparkles } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowRight, Eye, EyeOff, Lock, Sparkles, User } from 'lucide-react'
+import { useState } from 'react'
 import { CONFIG } from '../config'
-import Balloons from './effects/Balloons'
 import Confetti from './effects/Confetti'
-import FloatingHearts from './effects/FloatingHearts'
+import GlowingHearts from './effects/GlowingHearts'
 import SparklesLayer from './effects/Sparkles'
-import GiftBox from './GiftBox'
 
-const container = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.13, delayChildren: 0.2 } },
-}
-const item = {
-  hidden: { opacity: 0, y: 26, filter: 'blur(8px)' },
-  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.7, ease: [0.2, 0.8, 0.2, 1] } },
-}
-
+/** Screen 1 — "Access Our World" lock screen from the reference. */
 export default function WelcomeScreen({ onOpen, onReveal }) {
-  const [opening, setOpening] = useState(false)
-  const timerRef = useRef(null)
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [unlocking, setUnlocking] = useState(false)
+  const [error, setError] = useState(false)
 
-  useEffect(() => () => window.clearTimeout(timerRef.current), [])
-
-  const handleOpen = () => {
-    if (opening) return
-    onOpen() // start music on the real user gesture (autoplay policies)
-    setOpening(true)
-    timerRef.current = window.setTimeout(onReveal, 950)
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    if (!username.trim() || !password.trim()) {
+      setError(true)
+      window.setTimeout(() => setError(false), 1800)
+      return
+    }
+    onOpen() // start music on the real user gesture
+    setUnlocking(true)
+    window.setTimeout(onReveal, 900)
   }
 
   return (
     <motion.div
       className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden px-5"
-      style={{
-        background:
-          'radial-gradient(ellipse 70% 55% at 50% 38%, rgba(255,130,200,.24), transparent 62%), radial-gradient(ellipse 60% 50% at 10% 90%, rgba(130,110,255,.22), transparent 60%), linear-gradient(160deg,#1b0e35 0%,#2b1249 55%,#150a29 100%)',
-      }}
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 1.08, filter: 'blur(10px)' }}
-      transition={{ duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
+      exit={{ opacity: 0, scale: 1.06, filter: 'blur(12px)' }}
+      transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
     >
-      {/* ambient particles */}
-      <Balloons count={11} seed={3} className="!absolute" />
-      <Confetti count={34} seed={11} className="!absolute" />
-      <SparklesLayer count={26} seed={17} />
-      <FloatingHearts count={6} seed={23} />
-
-      <div className="pointer-events-none absolute -left-24 top-1/4 h-72 w-72 rounded-full bg-rose/20 blur-[90px]" />
-      <div className="pointer-events-none absolute -right-24 bottom-1/4 h-72 w-72 rounded-full bg-lilac/20 blur-[90px]" />
+      <GlowingHearts count={16} seed={3} />
+      <Confetti count={30} seed={11} />
+      <SparklesLayer count={20} seed={17} />
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8e0d47]/25 blur-[100px]" />
 
       <motion.div
-        variants={container}
-        initial="hidden"
-        animate="show"
-        className="relative z-10 flex w-full max-w-2xl flex-col items-center text-center"
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7 }}
+        className="relative z-10 w-full max-w-sm text-center"
       >
-        <motion.span variants={item} className="eyebrow">
-          <Sparkles size={13} className="text-butter" /> A surprise, just for you
-        </motion.span>
+        <div className="lock-icon mx-auto">
+          <AnimatePresence mode="wait" initial={false}>
+            {unlocking ? (
+              <motion.span key="open" initial={{ rotate: -90, scale: 0.5 }} animate={{ rotate: 0, scale: 1 }} transition={{ duration: 0.5 }}>
+                <Sparkles size={26} />
+              </motion.span>
+            ) : (
+              <motion.span key="closed" exit={{ rotate: 90, scale: 0.5 }}>
+                <Lock size={26} strokeWidth={2.4} />
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </div>
 
-        <motion.h1 variants={item} className="mt-6 font-script text-5xl leading-tight gradient-text sm:text-7xl">
-          {CONFIG.welcome.line1} <span className="not-italic">❤️</span>
-        </motion.h1>
-        <motion.p
-          variants={item}
-          className="mt-2 max-w-xl text-balance text-xl font-light tracking-wide text-white/85 sm:text-3xl"
-        >
-          {CONFIG.welcome.line2}
-        </motion.p>
+        <h1 className="mt-7 font-serif text-3xl font-semibold tracking-wide text-white sm:text-4xl">
+          {CONFIG.lock.eyebrow}
+        </h1>
+        <p className="mt-2 text-xs tracking-wide text-[#ffb6d4]/75">{CONFIG.lock.subtitle}</p>
 
-        <motion.div variants={item} className="mt-9 mb-2">
-          <GiftBox opened={opening} />
-        </motion.div>
+        <form onSubmit={handleSubmit} className="panel mt-8 rounded-3xl p-6 text-left sm:p-7">
+          <label className="mb-4 block">
+            <span className="mb-2 block text-[11px] font-medium tracking-wide text-[#ffc8df]/85">{CONFIG.lock.usernameLabel}</span>
+            <span className="relative block">
+              <User size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#ff9ec4]/70" />
+              <input
+                type="text"
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                placeholder={CONFIG.lock.username}
+                className="input-rose pl-10"
+                autoComplete="off"
+                aria-label={CONFIG.lock.usernameLabel}
+              />
+            </span>
+          </label>
 
-        <motion.div variants={item} className="mt-7 flex flex-col items-center gap-4">
-          <button type="button" className="btn btn-primary text-base sm:text-lg" onClick={handleOpen} disabled={opening}>
-            <Gift size={20} strokeWidth={2.2} />
-            {opening ? 'Opening...' : CONFIG.welcome.button}
-            <Sparkles size={18} strokeWidth={2.2} />
+          <label className="block">
+            <span className="mb-2 block text-[11px] font-medium tracking-wide text-[#ffc8df]/85">{CONFIG.lock.passwordLabel}</span>
+            <span className="relative block">
+              <Lock size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#ff9ec4]/70" />
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="••••••••••"
+                className="input-rose px-10"
+                autoComplete="off"
+                aria-label={CONFIG.lock.passwordLabel}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((value) => !value)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#ff9ec4]/75 transition hover:text-white"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </span>
+          </label>
+
+          <AnimatePresence>
+            {error && (
+              <motion.p
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="mt-3 text-xs text-[#ffb3c8]"
+              >
+                Please fill in both fields to unlock. ♥
+              </motion.p>
+            )}
+          </AnimatePresence>
+
+          <button type="submit" className="btn-rose mt-6 w-full" disabled={unlocking}>
+            {unlocking ? 'Unlocking...' : CONFIG.lock.button}
+            <ArrowRight size={17} />
           </button>
-          <p className="text-xs tracking-wider text-white/45">psst... a little music starts when you open it 🔊</p>
-        </motion.div>
+        </form>
+
+        <p className="mt-8 text-[11px] tracking-wide text-[#ffb6d4]/55">{CONFIG.lock.footer}</p>
       </motion.div>
     </motion.div>
   )
