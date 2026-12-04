@@ -1,80 +1,64 @@
-# 🎂 Interactive Birthday Surprise Website
+# 🎂 Birthday Surprise Website
 
-A premium, animated, fully responsive birthday website built with **React + Vite + Tailwind CSS + Framer Motion**. Everything works — no dead buttons, no fake photos, no external assets required.
+A premium, animated, fully responsive birthday site — redesigned to match a dark burgundy + rose-gold reference with glowing hearts, polaroids, a video player, a typed letter and a candle cake.
 
-## Run it
+Built with **React + Vite + Tailwind CSS + Framer Motion**. All interactions work; no dead buttons and no fake photos.
+
+## Run locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-Then open the local URL Vite prints. For a production build:
-
-```bash
-npm run build
-npm run preview
-```
+Open the printed URL (usually http://localhost:5173).
 
 ## ✏️ Customize everything in ONE file
 
-Open **`src/config.js`**. It contains:
+Open **`src/config.js`**:
 
 | What | Where |
 | --- | --- |
-| Friend's name | `friendName` |
-| Welcome line & button text | `welcome` |
-| Hero heading & subtitle | `hero` |
-| Cake / wish text | `cake` |
-| The full birthday letter | `letter.paragraphs` |
+| Friend's name / sender name | `friendName`, `senderName` |
+| Lock screen fields & button | `lock` |
+| Birthday heading, date, subtitle | `hero` |
+| Polaroid titles | `photos` |
+| Video source & labels | `video` |
+| The letter text | `letter` |
+| Cake / thank-you text & icon rail | `cake` |
 | Finale text | `finale` |
-| Three photo galleries | `gallery` |
 | Song + title | `music` |
 
 ### Add real photos
+1. Put images in `public/photos/` (e.g. `us-1.jpg`).
+2. In `src/config.js`, set a photo's `src` to `'/photos/us-1.jpg'`.
 
-1. Put your images in `public/photos/` (e.g. `public/photos/us-1.jpg`).
-2. In `src/config.js`, replace a photo's `src: null` with `src: '/photos/us-1.jpg'`.
+Leave `src: null` and the polaroid shows a tasteful gradient placeholder. **No placeholder is ever generated as a fake picture.**
 
-Leave `src: null` and the card shows a tasteful gradient placeholder instead. **No placeholder is ever generated as a fake picture of your friend.**
+### Add your own video
+Put an MP4 in `public/videos/` and set `video.src = '/videos/our-story.mp4'` (optionally `video.poster`). If `null`, the card shows a styled placeholder. The custom player has play/pause, mute, seek and fullscreen.
 
-For best performance, use JPG/WebP images under ~400 KB each and roughly square or 4:5 aspect ratios.
+### Add your own song
+Put an MP3 in `public/music/` and set `music.src = '/music/song.mp3'`. If `null`, a soft synthesized Happy Birthday melody plays instead. Music begins only after the visitor unlocks the surprise, with working Play/Pause/Mute.
 
-### Add your own birthday song
+## The six screens (from the reference)
 
-1. Put an MP3 in `public/music/` (e.g. `public/music/song.mp3`).
-2. Set `music.src = '/music/song.mp3'` in `src/config.js`.
+1. **Access Our World** — lock screen with two inputs and an "Unlock Surprise" pill
+2. **Happy Birthday Thraveen** — script typography, glowing heart, date, "Unlock Love"
+3. **Our Precious Memories** — 4 taped polaroids + lightbox + "Play My Movie"
+4. **Our Special Video** — functional custom video player + "Final Surprise"
+5. **A Letter From Kamali** — glowing letter card, envelope & quill, typing animation
+6. **Cake finale** — cake with flickering candles, fireworks, thank-you note, icon rail
 
-If `music.src` is `null`, a soft synthesized "Happy Birthday" melody plays instead — the player is always functional. Music only starts after the visitor clicks **Open Your Surprise**, and has working Play / Pause / Mute controls.
+## Deployment
 
-## What's inside
+- GitHub: https://github.com/ASHU22722/Birthday
+- Vercel production: https://birthday-aswin.vercel.app
 
-- Full-screen surprise welcome with an opening 3D-style gift box
-- Animated hero with gradient headline, balloons, confetti, stars and hearts
-- CSS-built birthday cake with flickering candles, click-to-blow interaction, smoke, `Make a Wish` and `Relight Candles`
-- Three photo layouts (masonry, feature grid, polaroid strip) with a keyboard-accessible lightbox (← → Esc)
-- Typewriter birthday letter with skip control
-- Background music player (file or built-in melody)
-- Fireworks (canvas), one-click confetti explosions, and a full-screen `Celebrate Again` finale
-- Glassmorphism UI, pastel pink / lavender / blue / gold palette, responsive on mobile, tablet and desktop
-- `prefers-reduced-motion` support and GPU-friendly CSS particle animations
+Every push to `main` auto-deploys on Vercel. To update the live site:
 
-## Project structure
-
-```
-src/
-  config.js                 # 👈 all editable content
-  App.jsx                   # composition + celebration state
-  index.css                 # theme, glassmorphism, cake, particles, keyframes
-  hooks/
-    useBirthdayMusic.js     # file playback + Web Audio fallback melody
-    useTypewriter.js        # typed letter
-  components/
-    WelcomeScreen.jsx  GiftBox.jsx  Navbar.jsx  Hero.jsx
-    CakeSection.jsx  GallerySection.jsx  MessageSection.jsx
-    FinalSection.jsx  MusicPlayer.jsx
-    effects/                # Balloons, Confetti, Sparkles, Hearts, Fireworks, Burst
-public/
-  photos/                   # put your photos here
-  music/                    # put your song here
+```bash
+git add .
+git commit -m "update birthday details"
+git push
 ```
